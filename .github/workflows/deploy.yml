@@ -1,0 +1,29 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Deploy to cPanel
+        uses: easingthemes/ssh-deploy@v4
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          SSH_PORT: ${{ secrets.CPANEL_PORT }}
+          SSH_HOST: ${{ secrets.CPANEL_HOST }}
+          SSH_USERNAME: ${{ secrets.CPANEL_USERNAME }}
+          SOURCE: ./
+          REMOTE_HOST: ${{ secrets.CPANEL_HOST }}
+          REMOTE_USER: ${{ secrets.CPANEL_USERNAME }}
+          TARGET: ${{ secrets.CPANEL_PATH }}
+          EXCLUDE: ".git/,node_modules/,*.md,.github/,package.json,package-lock.json,.gitignore,server.js,index.js"
